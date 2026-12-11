@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>Squad Control — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#090d16;--card:#111827;--card2:#0b1120;--line:#1e293b;--line2:#334155;
+  --accent:#10b981;--accent2:#34d399;--cyan:#38bdf8;--amber:#f59e0b;--red:#f87171;
+  --text:#f1f5f9;--dim:#94a3b8;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+html,body{
+  width:100%;max-width:100%;min-height:100dvh;overflow-x:hidden;
+  background:radial-gradient(ellipse at 15% 0%,rgba(16,185,129,.1),transparent 45%),
+             radial-gradient(ellipse at 85% 95%,rgba(56,189,248,.08),transparent 45%),var(--bg);
+  color:var(--text);padding-bottom:84px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 18px;background:rgba(11,17,32,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.tb-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.tb-ic{
+  width:38px;height:38px;border-radius:10px;background:rgba(16,185,129,.15);
+  border:1px solid rgba(16,185,129,.35);color:var(--accent2);display:grid;place-items:center;font-size:16px;
+}
+.tb-name{font-size:15px;font-weight:800;color:var(--text)}
+.tb-tag{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.tb-right{display:flex;align-items:center;gap:9px;position:relative}
+.cred-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line2);font:700 12px JetBrains Mono,monospace;color:var(--accent2);cursor:pointer;
+}
+.avatar-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--card);
+  color:var(--text);font:800 13px JetBrains Mono,monospace;display:grid;place-items:center;
+}
+.avatar-menu{
+  display:none;position:absolute;top:46px;right:0;min-width:185px;background:var(--card);
+  border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.7);z-index:100;
+}
+.avatar-menu.active{display:block}
+.am-head{padding:8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:12px;font-weight:700;color:var(--cyan)}
+.am-item{
+  width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--dim);
+  font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;text-align:left;text-decoration:none;
+}
+.am-item:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.am-item.danger{color:var(--red)}
+
+/* Container & Tabs */
+.container{max-width:960px;margin:0 auto;padding:16px}
+.tab-page{display:none}
+.tab-page.active{display:block}
+
+/* Workspace Multi-Tab Bar */
+.ws-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;
+}
+.ws-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.ws-tab{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;
+  background:var(--card2);border:1px solid var(--line2);color:var(--dim);font-size:12px;font-weight:700;
+  transition:all .15s;
+}
+.ws-tab:hover{color:var(--text);border-color:var(--cyan)}
+.ws-tab.active{background:rgba(16,185,129,.16);border-color:var(--accent);color:var(--accent2)}
+.ws-tab .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.ws-tab.running .dot{background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+.ws-tab .close-tab{
+  border:0;background:transparent;color:var(--muted);font-size:11px;padding:0 2px;line-height:1;
+}
+.ws-tab .close-tab:hover{color:var(--red)}
+.ws-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ws-btn{
+  padding:7px 11px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--cyan);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+}
+.ws-btn:hover{border-color:var(--cyan)}
+.ws-btn.add{color:var(--accent2);border-color:rgba(16,185,129,.4)}
+
+/* Cards & Forms */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.card-head-left{display:flex;align-items:center;gap:10px}
+.card-ic{
+  width:32px;height:32px;border-radius:9px;background:rgba(56,189,248,.12);
+  color:var(--cyan);display:grid;place-items:center;font-size:14px;
+}
+.card-title{font-size:14.5px;font-weight:800;color:var(--text)}
+.tab-badge{
+  padding:3px 9px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);
+  color:var(--cyan);font:700 10.5px JetBrains Mono,monospace;
+}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field label{
+  display:block;font-size:10.5px;color:var(--dim);font-weight:700;text-transform:uppercase;
+  letter-spacing:.7px;margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line2);
+  background:var(--card2);color:var(--text);font-size:13.5px;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.cost-line{
+  height:40px;padding:0 12px;border-radius:9px;background:var(--card2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cost-line .l{font-size:11.5px;color:var(--muted);font-weight:600}
+.cost-line .r{font:700 13px JetBrains Mono,monospace;color:var(--accent2)}
+.launch-btn{
+  width:100%;padding:12px 16px;border-radius:10px;border:0;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));color:#042f2e;
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.launch-btn:hover:not(:disabled){opacity:.94}
+.launch-btn.insufficient,.launch-btn:disabled{
+  background:var(--card2);color:var(--muted);border:1px solid var(--line);cursor:not-allowed;
+}
+
+/* Filter Pills & Active Guilds */
+.view-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vpill{
+  padding:5px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--dim);font-size:11px;font-weight:700;
+}
+.vpill.active{background:rgba(56,189,248,.15);border-color:var(--cyan);color:var(--cyan)}
+.gh-r{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.ref{
+  padding:6px 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line2);
+  color:var(--text);font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+}
+.empty-groups{text-align:center;padding:30px 14px;border:1px dashed var(--line2);border-radius:12px}
+.empty-groups .box{
+  width:44px;height:44px;border-radius:11px;margin:0 auto 10px;background:var(--card2);
+  border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:17px;
+}
+.empty-groups .t1{font-size:13.5px;font-weight:700;color:var(--dim)}
+.empty-groups .t2{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* Clan Bundle & Cards */
+.clan-hero{
+  border:1px solid var(--line2);border-radius:14px;padding:15px;background:var(--card2);margin-bottom:12px;
+}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ch-left{display:flex;align-items:center;gap:11px}
+.ch-badge{
+  width:46px;height:46px;border-radius:11px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);
+  color:var(--accent2);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:800 10px JetBrains Mono,monospace;flex-shrink:0;
+}
+.ch-title{font-size:15.5px;font-weight:800;color:var(--text)}
+.ch-subid{display:flex;gap:8px;flex-wrap:wrap;font:600 11px JetBrains Mono,monospace;color:var(--dim);margin-top:3px}
+.ch-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:var(--accent2);
+  font:700 10.5px JetBrains Mono,monospace;
+}
+.ch-bot-metrics{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+.ch-big-glory{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ch-big-glory .lbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.ch-big-glory .val{font:800 19px JetBrains Mono,monospace;color:var(--amber);margin-top:2px}
+.ch-big-glory .sub{font-size:11px;color:var(--accent2);margin-top:2px}
+.ch-right-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ch-rstat{padding:9px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ch-rstat .l{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.ch-rstat .v{font:700 12.5px JetBrains Mono,monospace;color:var(--text);margin-top:3px}
+
+.glory-chart-card{
+  border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card2);margin-bottom:12px;
+}
+.gcc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.gcc-title{font-size:12px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px}
+.gcc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.gcc-kpi{padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.gcc-kpi .l{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.gcc-kpi .v{font:800 13px JetBrains Mono,monospace;color:var(--text);margin-top:2px}
+.gcc-kpi .v.gold{color:var(--amber)}.gcc-kpi .v.up{color:var(--accent2)}
+.gcc-svg-box svg{width:100%;height:78px;display:block}
+
+.gc-cards-grid{display:grid;gap:10px}
+.guild-card{border:1px solid var(--line2);border-radius:13px;padding:13px;background:var(--card2)}
+.gc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gc-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font:700 11px JetBrains Mono,monospace;color:var(--text)}
+.gc-tab-tag{
+  padding:2px 7px;border-radius:6px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.3);
+  color:var(--cyan);font-size:10px;
+}
+.gc-running{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.12);color:var(--accent2);
+  font:700 10px JetBrains Mono,monospace;
+}
+.gc-running .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.gc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:10px;border-top:1px solid var(--line);margin-bottom:10px}
+.gc-stat .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.gc-stat .v{font:800 13.5px JetBrains Mono,monospace;color:var(--text);margin-top:2px}
+.gc-stat .v.gold{color:var(--amber)}.gc-stat .v.green{color:var(--accent2)}
+.gc-bots-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.gc-bot-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:7px;
+  background:var(--card);border:1px solid var(--line);font:600 10.5px JetBrains Mono,monospace;
+}
+.gc-bot-chip .bn{color:var(--text)}.gc-bot-chip .bg{color:var(--accent2)}
+.gc-bot-chip .bs.ok{color:var(--accent2)}.gc-bot-chip .bs.match{color:var(--cyan)}.gc-bot-chip .bs.warn{color:var(--amber)}
+.gc-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.btn-act{
+  padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--card);
+  color:var(--text);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-act:hover{border-color:var(--cyan)}
+.btn-delete{color:var(--red);border-color:rgba(248,113,113,.35)}
+.btn-delete:hover{border-color:var(--red)}
+
+/* Rows & Msg */
+.tx-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px;
+}
+.tx-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.tx-ic.in{background:rgba(16,185,129,.14);color:var(--accent2)}
+.tx-ic.out{background:rgba(56,189,248,.14);color:var(--cyan)}
+.tx-info{flex:1;min-width:0}
+.tx-title{font-size:13px;font-weight:700;color:var(--text)}
+.tx-time{font-size:11px;color:var(--muted);margin-top:2px}
+.tx-amt{font:700 12px JetBrains Mono,monospace}
+.tx-amt.in{color:var(--accent2)}.tx-amt.out{color:var(--cyan)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12px;font-weight:600;display:none}
+.msg.ok{display:block;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--accent2)}
+.msg.err{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:var(--red)}
+
+/* Bottom Nav */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(11,17,32,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px;
+}
+.nav-btn{
+  padding:8px 4px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+  font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.nav-btn.active{color:var(--accent2);background:rgba(16,185,129,.12)}
+
+/* Modals & Toasts */
+.modal-bg,.notice-modal-bg,.premium-load{
+  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(4,7,15,.85);backdrop-filter:blur(6px);
+}
+.modal-bg.active,.notice-modal-bg.active,.premium-load.active{display:flex}
+.modal,.notice-modal,.launch-modal-box{
+  width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:var(--card);
+  border:1px solid var(--line2);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.8);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px}
+.modal-close,.notice-x,.lm-x{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);color:var(--dim);
+  display:grid;place-items:center;
+}
+.squad-bot{padding:11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);margin-bottom:9px}
+.squad-bot-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.squad-bot-ic{
+  width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,.15);color:var(--accent2);
+  font:800 13px JetBrains Mono,monospace;display:grid;place-items:center;
+}
+.squad-bot-name{font-size:13px;font-weight:700;color:var(--text)}.squad-bot-meta{font-size:11px;color:var(--muted)}
+.squad-bot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:11px}
+.squad-bot-row .k{color:var(--muted)}.squad-bot-row .v{font-family:JetBrains Mono,monospace;color:var(--text);word-break:break-all}
+.squad-copy{padding:4px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--card);color:var(--cyan);font-size:10px}
+.squad-download{margin-top:10px}
+.squad-download-btn{
+  width:100%;padding:11px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--accent2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.lm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.lm-hl{display:flex;align-items:center;gap:10px}
+.lm-ic{width:34px;height:34px;border-radius:9px;background:rgba(16,185,129,.15);color:var(--accent2);display:grid;place-items:center}
+.lm-ey{font:700 10px JetBrains Mono,monospace;color:var(--accent2);letter-spacing:1px}
+.lm-tt{font-size:15px;font-weight:800;color:var(--text)}
+.lm-info{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:12px}
+.lm-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.lm-row:last-child{border-bottom:0}.lm-row .k{color:var(--muted)}.lm-row .v{font:700 12px JetBrains Mono,monospace}
+.lm-steps-box{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:14px}
+.lm-3steps{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.lm-st{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);font-weight:700}
+.lm-st-ic{width:22px;height:22px;border-radius:6px;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;font-size:10px}
+.lm-st.active{color:var(--cyan)}.lm-st.active .lm-st-ic{border-color:var(--cyan)}
+.lm-st.done{color:var(--accent2)}.lm-st.done .lm-st-ic{background:rgba(16,185,129,.15);border-color:var(--accent)}
+.lm-line{flex:1;height:2px;background:var(--line)}.lm-line.done{background:var(--accent)}
+.lm-gen-grid{display:flex;justify-content:space-between;margin:8px 0}
+.lm-gen-grid .lbl{font-size:10px;color:var(--muted)}.lm-gen-grid .num{font:700 13px JetBrains Mono,monospace;color:var(--text)}
+.lm-bar{height:7px;border-radius:99px;background:var(--card);overflow:hidden;margin-bottom:8px}
+.lm-bar i{display:block;height:100%;width:12%;background:linear-gradient(90deg,var(--cyan),var(--accent2));transition:width .3s}
+.lm-live-line{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.lm-spin-sm{width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--accent2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lm-foot-btn{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-weight:700}
+.notice-modal{text-align:center;position:relative;padding-top:24px}
+.notice-x{position:absolute;top:12px;right:12px}
+.notice-title{font-size:16px;font-weight:800;margin-bottom:8px}
+.notice-msg{font-size:12.5px;color:var(--dim);line-height:1.6;margin-bottom:16px;white-space:pre-line}
+.notice-btn{width:100%;padding:11px;border-radius:9px;border:0;background:var(--accent);color:#042f2e;font-weight:800}
+
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line2);color:var(--text);font-size:12px;font-weight:700}
+
+@media(max-width:640px){
+  .row-2,.ch-bot-metrics{grid-template-columns:1fr}
+  .gc-stats{grid-template-columns:repeat(2,1fr)}
+  input,select{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="tb-brand" href="/dashboard">
+    <div class="tb-ic"><i class="fa-solid fa-layer-group"></i></div>
+    <div>
+      <div class="tb-name">Squad Control</div>
+      <div class="tb-tag">Guild Automation Hub</div>
+    </div>
+  </a>
+
+  <div class="tb-right">
+    <div class="cred-pill" onclick="switchTab('coupons', document.querySelector('[data-tab=\"coupons\"]'))">
+      <i class="fa-solid fa-coins"></i>
+      <span id="credits-value">0</span>
+    </div>
+    <button class="avatar-btn" id="tb-avatar" type="button" onclick="toggleAvatarMenu()">U</button>
+    <div class="avatar-menu" id="avatar-menu">
+      <div class="am-head" id="avatar-uname">@member</div>
+      <a class="am-item" href="/index"><i class="fa-solid fa-terminal"></i>Live Console</a>
+      <button class="am-item" type="button" onclick="closeAvatarMenu();switchTab('account', document.querySelector('[data-tab=\"account\"]'))"><i class="fa-solid fa-user-gear"></i>Account</button>
+      <button class="am-item danger" type="button" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- HOME -->
+  <div class="tab-page active" id="page-home">
+    <!-- MULTI-TAB WORKSPACE BAR -->
+    <div class="ws-bar">
+      <div class="ws-tabs" id="ws-tabs"></div>
+      <div class="ws-actions">
+        <button class="ws-btn add" type="button" onclick="createNewWorkspaceTab()"><i class="fa-solid fa-plus"></i>New Tab</button>
+        <button class="ws-btn" type="button" onclick="openBrowserTab()" title="Open in new browser tab"><i class="fa-solid fa-arrow-up-right-from-square"></i>Browser Tab</button>
+      </div>
+    </div>
+
+    <!-- LAUNCH SQUAD IN ACTIVE TAB -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-ic"><i class="fa-solid fa-bolt"></i></div>
+          <div class="card-title">Launch Guild Squad</div>
+        </div>
+        <span class="tab-badge" id="active-tab-badge">Tab 1</span>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label><i class="fa-solid fa-location-dot" style="margin-right:4px"></i>Region</label>
+          <select id="g-region">
+            <option value="BD">Bangladesh (BD)</option>
+            <option value="IND">India (IND)</option>
+            <option value="ID">Indonesia (ID)</option>
+            <option value="ME">Middle East (ME)</option>
+            <option value="PK">Pakistan (PK)</option>
+            <option value="VN">Vietnam (VN)</option>
+            <option value="TH">Thailand (TH)</option>
+            <option value="BR">Brazil (BR)</option>
+            <option value="NA">North America (NA)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><i class="fa-solid fa-users" style="margin-right:4px"></i>Clan ID</label>
+          <input id="g-clan" type="text" placeholder="e.g. 123456789" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label><i class="fa-solid fa-robot" style="margin-right:4px"></i>Bots (max 4)</label>
+          <select id="g-count">
+            <option value="1">1 bot</option>
+            <option value="2">2 bots</option>
+            <option value="3">3 bots</option>
+            <option value="4" selected>4 bots</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="cost-line"><span class="l">Cost:</span><span class="r" id="g-cost">4 credits</span></div>
+        </div>
+      </div>
+
+      <button class="launch-btn" id="launch-btn" onclick="launchGroup()">
+        <i class="fa-solid fa-bolt"></i><span id="launch-text">Launch Squad</span>
+      </button>
+    </div>
+
+    <!-- RUNNING SQUADS & COMBINED HISTORY -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-ic"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="card-title">Active Squads</div>
+          <span class="tab-badge" id="groups-count">0 Squads · 0 Bots</span>
+        </div>
+        <div class="gh-r">
+          <div class="view-pills">
+            <button class="vpill active" id="vp-all" type="button" onclick="setSquadView('all')">All Tabs</button>
+            <button class="vpill" id="vp-tab" type="button" onclick="setSquadView('tab')">Current Tab</button>
+          </div>
+          <span id="last-updated">0s ago</span>
+          <div class="ref" onclick="manualRefresh()"><i class="fa-solid fa-rotate"></i>Refresh</div>
+        </div>
+      </div>
+
+      <div id="groups-list">
+        <div class="empty-groups">
+          <div class="box"><i class="fa-solid fa-inbox"></i></div>
+          <div class="t1">No active squads yet</div>
+          <div class="t2">Launch a squad above or open a new tab to run multiple squads at once</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUPONS -->
+  <div class="tab-page" id="page-coupons">
+    <div class="card">
+      <div class="card-head"><div class="card-head-left"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">Redeem Coupon</div></div></div>
+      <div class="field" style="margin-bottom:12px">
+        <label>Coupon Code</label>
+        <input id="coupon-input" type="text" placeholder="ENTER CODE" style="text-transform:uppercase">
+      </div>
+      <button class="launch-btn" onclick="redeemCoupon()"><i class="fa-solid fa-check"></i> Redeem Code</button>
+      <div id="redeem-msg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="tab-page" id="page-history">
+    <div class="card">
+      <div class="card-head"><div class="card-head-left"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">All Tabs Launch History</div></div></div>
+      <div id="history-list"><div class="empty-groups"><div class="box"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="t1">No history yet</div></div></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="tab-page" id="page-account">
+    <div class="card">
+      <div class="card-head"><div class="card-head-left"><div class="card-ic"><i class="fa-solid fa-user"></i></div><div class="card-title">Account Summary</div></div></div>
+      <div class="tx-row">
+        <div class="tx-ic in"><i class="fa-solid fa-user"></i></div>
+        <div class="tx-info"><div class="tx-title" id="acc-username">username</div><div class="tx-time">Member Account</div></div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-ic out"><i class="fa-solid fa-coins"></i></div>
+        <div class="tx-info"><div class="tx-title">Credits Balance</div><div class="tx-time">1 credit = 1 bot</div></div>
+        <div class="tx-amt out" id="acc-credits">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-head-left"><div class="card-ic"><i class="fa-solid fa-lock"></i></div><div class="card-title">Change Password</div></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Old Password</label><input id="pw-old" type="password" placeholder="Current password"></div>
+      <div class="field" style="margin-bottom:12px"><label>New Password</label><input id="pw-new" type="password" placeholder="New password (≥4)"></div>
+      <div class="field" style="margin-bottom:14px"><label>Confirm New Password</label><input id="pw-confirm" type="password" placeholder="Repeat new password"></div>
+      <button class="launch-btn" onclick="changePassword()"><i class="fa-solid fa-key"></i> Update Password</button>
+      <div id="pw-msg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home',this)"><i class="fa-solid fa-house"></i>Home</button>
+  <button class="nav-btn" data-tab="coupons" onclick="switchTab('coupons',this)"><i class="fa-solid fa-ticket"></i>Coupons</button>
+  <button class="nav-btn" data-tab="history" onclick="switchTab('history',this)"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+  <button class="nav-btn" data-tab="account" onclick="switchTab('account',this)"><i class="fa-solid fa-user-gear"></i>Account</button>
+</nav>
+
+<!-- Squad Info Modal -->
+<div class="modal-bg" id="squad-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-users"></i>Squad Credentials</h3>
+      <button class="modal-close" onclick="closeSquadModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="squad-body"></div>
+    <div class="squad-download" id="squad-download" hidden>
+      <button class="squad-download-btn" type="button" onclick="downloadSquadInfo()"><i class="fa-solid fa-file-arrow-down"></i> Download Squad Info (.txt)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notice Modal -->
+<div class="notice-modal-bg" id="notice-bg">
+  <div class="notice-modal">
+    <button class="notice-x" onclick="closeNotice()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="notice-title" id="notice-title">Announcement</div>
+    <div class="notice-msg" id="notice-msg"></div>
+    <button class="notice-btn" onclick="closeNotice()">Got It</button>
+  </div>
+</div>
+
+<!-- Guild Details Modal -->
+<div class="modal-bg" id="details-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-circle-info"></i>Squad Telemetry</h3>
+      <button class="modal-close" onclick="closeDetailsModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="details-body"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- Live Launch Modal -->
+<div class="premium-load" id="premium-load" aria-hidden="true">
+  <div class="launch-modal-box">
+    <div class="lm-head">
+      <div class="lm-hl">
+        <div class="lm-ic"><i class="fa-solid fa-bolt"></i></div>
+        <div>
+          <div class="lm-ey">SQUAD ENGINE</div>
+          <div class="lm-tt">Launching squad</div>
+        </div>
+      </div>
+      <button class="lm-x" type="button" onclick="closeLaunchModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="lm-info">
+      <div class="lm-row"><span class="k">Region</span><span class="v" id="lm-region">BD</span></div>
+      <div class="lm-row"><span class="k">Clan ID</span><span class="v" id="lm-clan">—</span></div>
+      <div class="lm-row"><span class="k">Launch Cost</span><span class="v" id="lm-cost">4 credits</span></div>
+    </div>
+    <div class="lm-steps-box">
+      <div class="lm-3steps">
+        <div class="lm-st done" id="lm-s1"><div class="lm-st-ic"><i class="fa-solid fa-check"></i></div><b>Connect</b></div>
+        <div class="lm-line done" id="lm-l1"></div>
+        <div class="lm-st active" id="lm-s2"><div class="lm-st-ic"><i class="fa-solid fa-user-group"></i></div><b>Accounts</b></div>
+        <div class="lm-line" id="lm-l2"></div>
+        <div class="lm-st" id="lm-s3"><div class="lm-st-ic"><i class="fa-solid fa-shield-halved"></i></div><b>Ready</b></div>
+      </div>
+      <div style="font-size:12px;font-weight:700" id="lm-gen-title">Generating accounts · 0 of 4</div>
+      <div class="lm-gen-grid">
+        <div><div class="lbl">Accounts generated</div><div class="num" id="lm-gen-count">0 / 4</div></div>
+        <div style="text-align:right"><div class="lbl">Elapsed</div><div class="num" id="lm-elapsed">0:00</div></div>
+      </div>
+      <div class="lm-bar"><i id="lm-bar-fill"></i></div>
+      <div class="lm-live-line"><span class="lm-spin-sm"></span><span id="lm-live-msg">Live · receiving account updates</span></div>
+    </div>
+    <button class="lm-foot-btn" type="button" id="lm-foot-btn" onclick="closeLaunchModal()">Run in Background</button>
+  </div>
+</div>
+
+<script>
+function getDeviceId(){
+  const KEY = "app_device_id_v1";
+  let id = localStorage.getItem(KEY);
+  if(!id){
+    id = "DEV-" + (crypto?.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+    localStorage.setItem(KEY, id);
+  }
+  return id;
+}
+
+/* ==================== MULTI-TAB WORKSPACE STATE ==================== */
+const WS_KEY = "squad_workspace_tabs_v1";
+let wsTabs = [];
+let activeWsId = null;
+let squadViewMode = "all"; // "all" | "tab"
+
+function loadWorkspaceTabs(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(WS_KEY) || "null");
+    if(raw && Array.isArray(raw.tabs) && raw.tabs.length){
+      wsTabs = raw.tabs;
+      activeWsId = raw.activeId || wsTabs[0].id;
+    }
+  }catch(_){}
+  if(!wsTabs.length){
+    wsTabs = [{ id: "tab-1", name: "Tab 1", region: "BD", clanId: "", count: 4, launchIds: [] }];
+    activeWsId = "tab-1";
+  }
+  const params = new URLSearchParams(location.search);
+  if(params.get("newtab") === "1"){
+    createNewWorkspaceTab(true);
+    history.replaceState({}, "", "/dashboard");
+  } else {
+    syncInputsFromActiveTab();
+  }
+  renderWorkspaceTabs();
+}
+
+function saveWorkspaceTabs(){
+  try{ localStorage.setItem(WS_KEY, JSON.stringify({ activeId: activeWsId, tabs: wsTabs })); }catch(_){}
+}
+
+function getActiveWsTab(){
+  return wsTabs.find(t => t.id === activeWsId) || wsTabs[0];
+}
+
+function syncInputsFromActiveTab(){
+  const t = getActiveWsTab();
+  if(!t) return;
+  document.getElementById("g-region").value = t.region || "BD";
+  document.getElementById("g-clan").value = t.clanId || "";
+  document.getElementById("g-count").value = String(t.count || 4);
+  document.getElementById("active-tab-badge").innerText = t.name;
+  updateLaunchButton();
+}
+
+function saveInputsToActiveTab(){
+  const t = getActiveWsTab();
+  if(!t) return;
+  t.region = document.getElementById("g-region").value;
+  t.clanId = document.getElementById("g-clan").value.trim();
+  t.count = parseInt(document.getElementById("g-count").value, 10) || 4;
+  saveWorkspaceTabs();
+}
+
+function createNewWorkspaceTab(skipFocus){
+  const num = wsTabs.length + 1;
+  const newTab = { id: "tab-" + Date.now().toString(36), name: "Tab " + num, region: "BD", clanId: "", count: 4, launchIds: [] };
+  wsTabs.push(newTab);
+  activeWsId = newTab.id;
+  saveWorkspaceTabs();
+  syncInputsFromActiveTab();
+  renderWorkspaceTabs();
+  if(!skipFocus) document.getElementById("g-clan").focus();
+  if(lastStatsCache) renderGroups(currentClans, lastAccsCache, lastLogsCache, lastStatsCache);
+}
+
+function selectWorkspaceTab(id){
+  saveInputsToActiveTab();
+  activeWsId = id;
+  saveWorkspaceTabs();
+  syncInputsFromActiveTab();
+  renderWorkspaceTabs();
+  if(lastStatsCache) renderGroups(currentClans, lastAccsCache, lastLogsCache, lastStatsCache);
+}
+
+function closeWorkspaceTab(id, ev){
+  if(ev) ev.stopPropagation();
+  if(wsTabs.length <= 1){ toast("At least 1 tab must stay open", "info"); return; }
+  wsTabs = wsTabs.filter(t => t.id !== id);
+  if(activeWsId === id) activeWsId = wsTabs[0].id;
+  saveWorkspaceTabs();
+  syncInputsFromActiveTab();
+  renderWorkspaceTabs();
+  if(lastStatsCache) renderGroups(currentClans, lastAccsCache, lastLogsCache, lastStatsCache);
+}
+
+function openBrowserTab(){
+  window.open("/dashboard?newtab=1", "_blank");
+}
+
+function setSquadView(mode){
+  squadViewMode = mode;
+  document.getElementById("vp-all").classList.toggle("active", mode === "all");
+  document.getElementById("vp-tab").classList.toggle("active", mode === "tab");
+  if(lastStatsCache) renderGroups(currentClans, lastAccsCache, lastLogsCache, lastStatsCache);
+}
+
+function getTabLabelForTeam(team){
+  const gid = String(team.group_id || "");
+  const cid = String(team.clan_id || "");
+  const byLaunch = wsTabs.find(t => Array.isArray(t.launchIds) && t.launchIds.includes(gid));
+  if(byLaunch) return byLaunch.name;
+  const byClan = wsTabs.find(t => t.clanId && String(t.clanId) === cid);
+  return byClan ? byClan.name : "";
+}
+
+function renderWorkspaceTabs(){
+  const box = document.getElementById("ws-tabs");
+  const runningByTab = new Map();
+  (currentClans || []).forEach(team => {
+    const gid = String(team.group_id || "");
+    wsTabs.forEach(t => {
+      if((t.launchIds || []).includes(gid) || (t.clanId && String(t.clanId) === String(team.clan_id))){
+        runningByTab.set(t.id, (runningByTab.get(t.id) || 0) + 1);
+      }
+    });
+  });
+
+  box.innerHTML = wsTabs.map(t => {
+    const active = t.id === activeWsId;
+    const cnt = runningByTab.get(t.id) || 0;
+    const label = t.clanId ? `${t.name} (${t.clanId})` : t.name;
+    return `<div class="ws-tab ${active ? "active" : ""} ${cnt > 0 ? "running" : ""}" onclick="selectWorkspaceTab('${escAttr(t.id)}')">
+      <span class="dot"></span>
+      <span>${esc(label)}${cnt > 0 ? ` · ${cnt}` : ""}</span>
+      ${wsTabs.length > 1 ? `<button class="close-tab" type="button" onclick="closeWorkspaceTab('${escAttr(t.id)}', event)"><i class="fa-solid fa-xmark"></i></button>` : ""}
+    </div>`;
+  }).join("");
+}
+
+/* ==================== APP STATE ==================== */
+let me = {username:"", credits:0, guilds:[]};
+let lastBotFetch = 0;
+let currentClans = [];
+let lastAccsCache = [], lastLogsCache = [], lastStatsCache = null;
+let currentSquadExport = null;
+let dismissedNotices = new Set();
+const clanNameCache = new Map();
+const clanNameRetryAt = new Map();
+
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escAttr(s){return esc(s);}
+function toast(msg, type="info"){
+  const w = document.getElementById("toast-wrap"), t = document.createElement("div");
+  t.className = "toast " + type; t.innerText = msg; w.appendChild(t);
+  setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),280)},2800);
+}
+function switchTab(name, btn){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  document.querySelectorAll(".tab-page").forEach(p=>p.classList.remove("active"));
+  const pg = document.getElementById("page-" + name);
+  if(pg) pg.classList.add("active");
+  if(name === "history") loadHistory();
+  if(name === "account") loadMe();
+}
+
+async function loadMe(){
+  try{
+    const r = await fetch("/api/auth/me?device_id=" + encodeURIComponent(getDeviceId()));
+    const d = await r.json();
+    if(!d.ok){
+      if(d.banned){
+        document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center"><h2>Account Restricted</h2></div>`;
+        return;
+      }
+      location.href = "/login"; return;
+    }
+    me = d;
+    document.getElementById("credits-value").innerText = d.credits;
+    document.getElementById("tb-avatar").innerText = (d.username || "U")[0].toUpperCase();
+    document.getElementById("acc-username").innerText = d.username;
+    document.getElementById("acc-credits").innerText = d.credits;
+    document.getElementById("avatar-uname").innerText = "@" + d.username;
+    updateLaunchButton();
+  }catch(_){ location.href = "/login"; }
+}
+
+function updateLaunchButton(){
+  const count = parseInt(document.getElementById("g-count").value, 10) || 1;
+  document.getElementById("g-cost").innerText = count + " credit" + (count > 1 ? "s" : "");
+  const btn = document.getElementById("launch-btn");
+  const txt = document.getElementById("launch-text");
+  if(btn.dataset.loading === "true") return;
+  if(me.credits >= count){
+    btn.disabled = false; btn.classList.remove("insufficient");
+    txt.innerText = "Launch Squad (" + count + " Bots)";
+  }else{
+    btn.disabled = true; btn.classList.add("insufficient");
+    txt.innerText = "Insufficient Credits (" + me.credits + "/" + count + ")";
+  }
+}
+
+async function loadBots(){
+  try{
+    const [sr, tr] = await Promise.all([fetch("/api/stats"), fetch("/api/teams")]);
+    const d = await sr.json(), td = await tr.json();
+    const accs = d.accounts || [], logs = d.logs || [];
+    lastBotFetch = Date.now();
+    const teams = (td.ok && td.teams) ? td.teams : [];
+    const myGuildIds = new Set((me.guilds||[]).map(g => String(g.guild_id || g.clan_id || "")));
+    let myTeams = me.is_admin ? teams : teams.filter(t => myGuildIds.has(String(t.clan_id || t.group_id || t.guild_id || "")));
+    if(!me.is_admin && myTeams.length === 0 && teams.length > 0) myTeams = teams;
+
+    await Promise.all(myTeams.map(async team => {
+      const clanId = String(team.clan_id || team.guild_id || "");
+      if(d.clans && d.clans[clanId] && d.clans[clanId].clan_name){
+        team.clan_info = Object.assign({}, team.clan_info || {}, d.clans[clanId]);
+        team.clan_name = d.clans[clanId].clan_name;
+      }
+      if(clanNameCache.has(clanId)){ team.clan_name = clanNameCache.get(clanId); return; }
+      if(Date.now() < (clanNameRetryAt.get(clanId)||0)) return;
+      clanNameRetryAt.set(clanId, Date.now() + 25000);
+      try{
+        const cr = await fetch("/api/clan/info?clan_id=" + encodeURIComponent(clanId) + "&region=" + encodeURIComponent(team.region || "BD"));
+        const cd = await cr.json();
+        if(cd.ok && cd.clan_name){
+          team.clan_name = cd.clan_name; team.clan_info = cd;
+          if(!/^Guild\s+\d+$/i.test(cd.clan_name)) clanNameCache.set(clanId, cd.clan_name);
+        }
+      }catch(_){}
+    }));
+
+    window.maxConcurrentMatches = (d && d.max_concurrent_matches !== undefined) ? Number(d.max_concurrent_matches) : 0;
+    currentClans = myTeams;
+    lastAccsCache = accs; lastLogsCache = logs; lastStatsCache = d;
+    renderWorkspaceTabs();
+    renderGroups(myTeams, accs, logs, d);
+  }catch(_){}
+}
+
+function renderGroups(allTeams, accs, logs, statsData){
+  const box = document.getElementById("groups-list");
+  const totalBots = allTeams.reduce((s, t) => s + Number(t.count || (t.bots_live||[]).length || 0), 0);
+  document.getElementById("groups-count").innerText = `${allTeams.length} Squad${allTeams.length===1?"":"s"} · ${totalBots} Bots`;
+
+  let teams = allTeams;
+  if(squadViewMode === "tab"){
+    const t = getActiveWsTab();
+    if(t){
+      const ids = new Set(t.launchIds || []);
+      teams = allTeams.filter(x => ids.has(String(x.group_id || "")) || (t.clanId && String(x.clan_id) === String(t.clanId)));
+    }
+  }
+
+  if(!teams.length){
+    box.innerHTML = `<div class="empty-groups"><div class="box"><i class="fa-solid fa-inbox"></i></div><div class="t1">${squadViewMode === "tab" ? "No squads launched in this tab yet" : "No active squads yet"}</div><div class="t2">Launch a squad above or switch to All Tabs view</div></div>`;
+    return;
+  }
+
+  const byClan = new Map();
+  teams.forEach(t => {
+    const cid = String(t.clan_id || t.guild_id || "default");
+    if(!byClan.has(cid)) byClan.set(cid, []);
+    byClan.get(cid).push(t);
+  });
+
+  let html = "";
+  byClan.forEach((clanTeams, cid) => {
+    const first = clanTeams[0] || {};
+    const cInfo = (statsData && statsData.clans && statsData.clans[cid]) || first.clan_info || {};
+    const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
+    const region = String(cInfo.region || first.region || "BD").toUpperCase();
+    const lv = Number(cInfo.level || 1);
+    const membersNum = Number(cInfo.member_count || 0), capacity = Number(cInfo.capacity || 55);
+    const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
+    const clanTotalGlory = Number(cInfo.total_glory || 0), clanWeeklyGlory = Number(cInfo.weekly_glory || 0);
+    const weeklyGained = Number(cInfo.weekly_gained || 0);
+
+    let groupGlorySum = 0, matchesDoneSum = 0, activeMatchesSum = 0;
+    clanTeams.forEach(t => {
+      groupGlorySum += Number(t.group_glory || t.total_gained_exp || 0);
+      matchesDoneSum += Number(t.matches_played || 0);
+      activeMatchesSum += Number(t.active_matches || 0);
+    });
+
+    html += `<div style="margin-bottom:18px">
+      <div class="clan-hero">
+        <div class="ch-top">
+          <div class="ch-left">
+            <div class="ch-badge"><i class="fa-solid fa-shield-halved" style="font-size:15px"></i><span>LV.${lv}</span></div>
+            <div>
+              <div class="ch-title">${esc(clanName)}</div>
+              <div class="ch-subid"><span>ID: <b>${esc(cid)}</b></span><span>•</span><span>${esc(region)}</span><span>•</span><span>${clanTeams.length} SQUAD${clanTeams.length>1?"S":""}</span></div>
+            </div>
+          </div>
+          <div class="ch-pill">${activeMatchesSum > 0 ? `${activeMatchesSum} LIVE MATCHES` : "ACTIVE"}</div>
+        </div>
+        <div class="ch-bot-metrics">
+          <div class="ch-big-glory">
+            <div class="lbl">Clan Total Glory</div>
+            <div class="val">${clanTotalGlory.toLocaleString()}</div>
+            <div class="sub">Weekly: ${clanWeeklyGlory.toLocaleString()} · Gain +${(weeklyGained > 0 ? weeklyGained : groupGlorySum).toLocaleString()}</div>
+          </div>
+          <div class="ch-right-stats">
+            <div class="ch-rstat"><div class="l">Members</div><div class="v">${membersNum}/${capacity}</div></div>
+            <div class="ch-rstat"><div class="l">Captain</div><div class="v">${esc(captainUid)}</div></div>
+            <div class="ch-rstat"><div class="l">Squad Glory</div><div class="v">${groupGlorySum.toLocaleString()}</div></div>
+          </div>
+        </div>
+      </div>
+      ${renderGloryChartCard(cid, cInfo, groupGlorySum, matchesDoneSum, activeMatchesSum)}
+      <div class="gc-cards-grid">${clanTeams.map(t => renderGuildCard(t, accs, statsData)).join("")}</div>
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+function renderGloryChartCard(cid, cInfo, groupGlorySum, matchesDoneSum, activeMatchesSum){
+  const initW = Number(cInfo.initial_weekly_glory || 0), curW = Number(cInfo.weekly_glory || 0);
+  const gainW = Number(cInfo.weekly_gained || Math.max(0, curW - initW));
+  const histPts = Array.isArray(cInfo.history) ? cInfo.history : [];
+  let vals = histPts.map(p => Number(p.weekly_glory || p.total_glory || 0));
+  if(vals.length < 2){ const b = initW || 0, e = curW || groupGlorySum; vals = [b, Math.round((b+e)/2), e]; }
+  const minV = Math.min(...vals), maxV = Math.max(...vals, minV + 1), W = 420, H = 76, PX = 8, PY = 8;
+  const pts = vals.map((v, i) => [ (PX + (i/Math.max(1,vals.length-1))*(W-PX*2)).toFixed(1), ((H-PY)-((v-minV)/(maxV-minV))*(H-PY*2)).toFixed(1) ]);
+  const line = pts.map((p,i)=>(i===0?"M":"L")+p[0]+" "+p[1]).join(" ");
+  const area = `${line} L ${pts[pts.length-1][0]} ${H} L ${pts[0][0]} ${H} Z`;
+  const gid = "g" + String(cid).replace(/[^a-z0-9]/gi,"");
+  return `<div class="glory-chart-card">
+    <div class="gcc-head"><div class="gcc-title"><i class="fa-solid fa-chart-line" style="color:var(--cyan)"></i>Weekly Glory Progress</div><span style="font:600 10.5px JetBrains Mono,monospace;color:var(--dim)">${matchesDoneSum} matches · ${activeMatchesSum} live</span></div>
+    <div class="gcc-kpis">
+      <div class="gcc-kpi"><div class="l">Started</div><div class="v">${initW.toLocaleString()}</div></div>
+      <div class="gcc-kpi"><div class="l">Current</div><div class="v gold">${(curW || groupGlorySum).toLocaleString()}</div></div>
+      <div class="gcc-kpi"><div class="l">Gained</div><div class="v up">+${(gainW > 0 ? gainW : groupGlorySum).toLocaleString()}</div></div>
+    </div>
+    <div class="gcc-svg-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/></linearGradient></defs><path d="${area}" fill="url(#${gid})"/><path d="${line}" fill="none" stroke="#10b981" stroke-width="2.2"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.8" fill="#38bdf8"/></svg></div>
+  </div>`;
+}
+
+function renderGuildCard(team, accs, statsData){
+  const clanId = String(team.clan_id || team.guild_id || "");
+  const groupId = String(team.group_id || clanId);
+  const region = String(team.region || "BD").toUpperCase();
+  const botIds = new Set([...(team.uids || []).map(String), ...(team.account_ids || []).map(String)]);
+  const matchedBots = (accs || []).filter(a => botIds.has(String(a.uid)) || botIds.has(String(a.auth_uid)));
+  const bots = matchedBots.length ? matchedBots : (team.bots_live || []);
+  const totalBots = team.count || bots.length || 0;
+  const onlineBots = bots.filter(b => {
+    const st = String(b.status || "").toUpperCase();
+    return !b.is_paused && ["ONLINE","IN_MATCH","SEARCHING","IN_TEAM","JOINING","CONNECTING"].some(k => st.includes(k));
+  });
+  const isPaused = bots.length > 0 && bots.every(b => b.is_paused || String(b.status || "").toUpperCase() === "PAUSED");
+  let activeMatches = Number(team.active_matches || 0), matchesDone = Number(team.matches_played || 0), squadGlorySum = 0;
+  const liveByUid = {};
+  (team.bots_live || []).forEach(b => { liveByUid[String(b.uid)] = b; squadGlorySum += Number(b.clan_glory || 0); });
+  if(matchedBots.length){
+    activeMatches = Math.max(0, ...matchedBots.map(b => Number(b.active_matches || 0)));
+    matchesDone = Math.max(0, ...matchedBots.map(b => Number(b.matches_played ?? b.matches ?? 0)));
+  }
+  const displayGlory = squadGlorySum > 0 ? squadGlorySum : Number(team.group_glory || team.total_gained_exp || 0);
+  let badge = `<div class="gc-running"><span class="d"></span>RUNNING</div>`;
+  if(activeMatches > 0) badge = `<div class="gc-running" style="color:var(--cyan);border-color:rgba(56,189,248,.4)"><span class="d"></span>IN MATCH (${activeMatches})</div>`;
+  else if(isPaused) badge = `<div class="gc-running" style="color:var(--amber);border-color:rgba(245,158,11,.4)"><span class="d"></span>PAUSED</div>`;
+  else if(onlineBots.length === 0) badge = `<div class="gc-running" style="color:var(--red);border-color:rgba(248,113,113,.4)"><span class="d"></span>OFFLINE</div>`;
+
+  const uptimeStr = fmtUptime(Number(team.uptime_seconds || (statsData && statsData.uptime) || 0));
+  const tabTag = getTabLabelForTeam(team);
+  const botChips = bots.slice(0, 4).map(b => {
+    const st = String(b.status || "ONLINE").toUpperCase(), am = Number(b.active_matches || 0);
+    const lb = liveByUid[String(b.uid)] || {}, bg = Number(b.clan_glory ?? lb.clan_glory ?? 0);
+    let cls = "ok", lbl = st.split(" ")[0];
+    if(b.is_paused || st === "PAUSED"){ cls="warn"; lbl="PAUSED"; }
+    else if(am > 0 || st.includes("IN_MATCH")){ cls="match"; lbl=`${am} LIVE`; }
+    else if(st.includes("CONNECT")){ cls="warn"; lbl="CONN"; }
+    return `<div class="gc-bot-chip"><span class="bn">${esc(b.nickname || b.uid)}</span><span class="bg">+${bg.toLocaleString()}</span><span class="bs ${cls}">${esc(lbl)}</span></div>`;
+  }).join("");
+
+  return `<div class="guild-card" id="squad-${escAttr(groupId)}">
+    <div class="gc-top">
+      <div class="gc-meta">${tabTag ? `<span class="gc-tab-tag">${esc(tabTag)}</span>` : ""}<span>SQUAD #${esc(groupId)}</span><span>•</span><span>${esc(region)}</span><span>•</span><span>${totalBots} BOTS</span></div>
+      ${badge}
+    </div>
+    <div class="gc-stats">
+      <div class="gc-stat"><div class="l">Online</div><div class="v">${onlineBots.length}/${totalBots}</div></div>
+      <div class="gc-stat"><div class="l">Squad Glory</div><div class="v gold">${displayGlory.toLocaleString()}</div></div>
+      <div class="gc-stat"><div class="l">Matches</div><div class="v green">${matchesDone}</div></div>
+      <div class="gc-stat"><div class="l">Uptime</div><div class="v">${uptimeStr}</div></div>
+    </div>
+    ${botChips ? `<div class="gc-bots-row">${botChips}</div>` : ""}
+    <div class="gc-buttons">
+      <button class="btn-act" onclick="restartGuild('${escAttr(groupId)}')"><i class="fa-solid fa-rotate"></i>Restart</button>
+      <button class="btn-act" onclick="togglePauseGuild('${escAttr(groupId)}')"><i class="fa-solid ${isPaused ? "fa-play" : "fa-stop"}"></i>${isPaused ? "Resume" : "Stop"}</button>
+      <button class="btn-act" onclick="showGuildDetails('${escAttr(groupId)}')"><i class="fa-solid fa-circle-info"></i>Details</button>
+      <button class="btn-act btn-delete" onclick="deleteGuild('${escAttr(groupId)}')"><i class="fa-solid fa-trash"></i>Delete</button>
+      <button class="btn-act" onclick="showSquadInfo('${escAttr(clanId)}','${escAttr(groupId)}')"><i class="fa-solid fa-download"></i>Squad Info</button>
+    </div>
+  </div>`;
+}
+
+function fmtUptime(s){
+  s = Math.max(0, Math.floor(s));
+  if(s < 60) return s + "s";
+  if(s < 3600) return Math.floor(s/60) + "m";
+  return Math.floor(s/3600) + "h " + Math.floor((s%3600)/60) + "m";
+}
+function findSquad(groupId){
+  return currentClans.find(t => String(t.group_id || t.clan_id) === String(groupId)) || currentClans.find(t => String(t.clan_id) === String(groupId));
+}
+
+async function restartGuild(groupId){
+  const team = findSquad(groupId);
+  if(!team || !team.uids || !confirm("Restart all bots in this squad?")) return;
+  for(const uid of team.uids){
+    try{ await fetch("/api/account/restart", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})}); }catch(_){}
+  }
+  toast("Restarting squad bots...", "info"); setTimeout(loadBots, 1800);
+}
+async function togglePauseGuild(groupId){
+  const team = findSquad(groupId);
+  if(!team || !team.uids) return;
+  for(const uid of team.uids){
+    try{ await fetch("/api/account/pause", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({uid})}); }catch(_){}
+  }
+  toast("Updated squad state", "info"); setTimeout(loadBots, 700);
+}
+async function deleteGuild(groupId){
+  if(!confirm("Delete squad " + groupId + "?")) return;
+  try{
+    await fetch("/api/team/delete", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group_id: groupId})});
+    wsTabs.forEach(t => { if(Array.isArray(t.launchIds)) t.launchIds = t.launchIds.filter(id => id !== groupId); });
+    saveWorkspaceTabs();
+    toast("Squad deleted", "success"); setTimeout(loadBots, 700);
+  }catch(_){ toast("Delete failed", "error"); }
+}
+
+function showGuildDetails(groupId){
+  const team = findSquad(groupId); if(!team) return;
+  const cInfo = team.clan_info || {}, bots = team.bots_live || [];
+  document.getElementById("details-body").innerHTML = `
+    <div class="lm-info">
+      <div class="lm-row"><span class="k">Guild Name</span><span class="v">${esc(cInfo.clan_name || team.clan_name || "Guild")}</span></div>
+      <div class="lm-row"><span class="k">Guild ID</span><span class="v">${esc(team.clan_id)}</span></div>
+      <div class="lm-row"><span class="k">Squad ID</span><span class="v">${esc(team.group_id || groupId)}</span></div>
+      <div class="lm-row"><span class="k">Region</span><span class="v">${esc(team.region || "BD")}</span></div>
+      <div class="lm-row"><span class="k">Weekly Gain</span><span class="v">+${Number(cInfo.weekly_gained || 0).toLocaleString()}</span></div>
+    </div>
+    ${bots.map(b => `<div class="tx-row"><div class="tx-info"><div class="tx-title">${esc(b.nickname)}</div><div class="tx-time">ID: ${esc(b.uid)} · Lv.${b.level} · Glory +${Number(b.clan_glory||0).toLocaleString()}</div></div><div class="tx-amt in">${esc(b.status)}</div></div>`).join("")}
+  `;
+  document.getElementById("details-modal").classList.add("active");
+}
+function closeDetailsModal(){ document.getElementById("details-modal").classList.remove("active"); }
+
+async function showSquadInfo(clanId, groupId=""){
+  try{
+    const r = await fetch("/api/user/squad_info?clan_id=" + encodeURIComponent(clanId) + "&group_id=" + encodeURIComponent(groupId));
+    const d = await r.json();
+    if(!d.ok){ toast(d.error || "Failed", "error"); return; }
+    const box = document.getElementById("squad-body");
+    currentSquadExport = { clanId: String(clanId), groupId: String(groupId), bots: d.bots || [] };
+    document.getElementById("squad-download").hidden = currentSquadExport.bots.length === 0;
+    if(!d.bots || !d.bots.length){
+      box.innerHTML = '<div class="empty-groups"><div class="t1">No bots in this squad</div></div>';
+    }else{
+      box.innerHTML = d.bots.map(b => {
+        const tok = b.token || "", tokShort = tok ? (tok.length > 26 ? tok.slice(0,13) + "..." + tok.slice(-9) : tok) : "—";
+        return `<div class="squad-bot">
+          <div class="squad-bot-top"><div class="squad-bot-ic">${esc((b.nickname||"B")[0].toUpperCase())}</div><div><div class="squad-bot-name">${esc(b.nickname)}</div><div class="squad-bot-meta">Lv.${b.level} • ${esc(b.region)}</div></div></div>
+          <div class="squad-bot-row"><div class="k">Account ID</div><div class="v">${esc(b.account_id || "—")}</div><button class="squad-copy" data-copy="${escAttr(b.account_id || "")}" onclick="copySquadValue(this)"><i class="fa-regular fa-copy"></i></button></div>
+          <div class="squad-bot-row"><div class="k">UID</div><div class="v">${esc(b.auth_uid || "—")}</div><button class="squad-copy" data-copy="${escAttr(b.auth_uid || "")}" onclick="copySquadValue(this)"><i class="fa-regular fa-copy"></i></button></div>
+          <div class="squad-bot-row"><div class="k">Password</div><div class="v">${esc(b.password || "—")}</div><button class="squad-copy" data-copy="${escAttr(b.password || "")}" onclick="copySquadValue(this)"><i class="fa-regular fa-copy"></i></button></div>
+          <div class="squad-bot-row"><div class="k">JWT Token</div><div class="v" style="font-size:10px">${esc(tokShort)}</div><button class="squad-copy" data-copy="${escAttr(tok)}" onclick="copySquadValue(this)"><i class="fa-regular fa-copy"></i></button></div>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("squad-modal").classList.add("active");
+  }catch(_){ toast("Network error", "error"); }
+}
+async function copySquadValue(btn){
+  try{ await navigator.clipboard.writeText(btn.dataset.copy || ""); toast("Copied!", "success"); }
+  catch(_){ toast("Copy failed", "error"); }
+}
+function downloadSquadInfo(){
+  if(!currentSquadExport || !currentSquadExport.bots.length) return;
+  const lines = ["SQUAD INFO", "Guild ID: " + currentSquadExport.clanId, "", ...currentSquadExport.bots.flatMap((b, i) => [
+    "BOT " + (i + 1), "Name: " + b.nickname, "Level: " + b.level, "Region: " + b.region,
+    "Account ID: " + b.account_id, "UID: " + b.auth_uid, "Password: " + b.password, "JWT Token: " + b.token, ""
+  ])];
+  const blob = new Blob([lines.join("\r\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "Squad-" + (currentSquadExport.groupId || currentSquadExport.clanId) + ".txt"; a.click();
+}
+function closeSquadModal(){ document.getElementById("squad-modal").classList.remove("active"); }
+
+/* ==================== LAUNCH SQUAD (PER-TAB) ==================== */
+let _launchTimerInt = null, _launchPollInt = null, _launchStartedAt = 0;
+function closeLaunchModal(){
+  clearInterval(_launchTimerInt); clearInterval(_launchPollInt);
+  document.getElementById("premium-load").classList.remove("active");
+  const btn = document.getElementById("launch-btn"); btn.dataset.loading = "false";
+  updateLaunchButton();
+}
+function _renderLaunchProgress(meta, total){
+  const step = Number((meta && meta.step) || 1), done = Number((meta && meta.done) || 0);
+  document.getElementById("lm-s1").className = "lm-st " + (step > 1 ? "done" : "active");
+  document.getElementById("lm-l1").className = "lm-line " + (step > 1 ? "done" : "");
+  document.getElementById("lm-s2").className = "lm-st " + (step >= 3 ? "done" : (step === 2 ? "active" : ""));
+  document.getElementById("lm-l2").className = "lm-line " + (step >= 3 ? "done" : "");
+  document.getElementById("lm-s3").className = "lm-st " + (step >= 3 ? "active" : "");
+  document.getElementById("lm-gen-title").innerText = step >= 3 ? `Squad ready · ${done} of ${total} active` : `Generating accounts · ${done} of ${total}`;
+  document.getElementById("lm-gen-count").innerText = `${done} / ${total}`;
+  document.getElementById("lm-bar-fill").style.width = (step >= 3 ? 96 : Math.max(12, Math.round((done / Math.max(1, total)) * 85))) + "%";
+  document.getElementById("lm-live-msg").innerText = String((meta && meta.stage_text) || "Live · receiving updates");
+}
+async function launchGroup(){
+  saveInputsToActiveTab();
+  const activeTab = getActiveWsTab();
+  const clan = document.getElementById("g-clan").value.trim();
+  const count = parseInt(document.getElementById("g-count").value, 10);
+  const region = document.getElementById("g-region").value;
+  if(!clan){ toast("Enter Clan ID", "error"); return; }
+  if(me.credits < count){ toast("Not enough credits", "error"); return; }
+
+  const btn = document.getElementById("launch-btn");
+  btn.dataset.loading = "true"; btn.disabled = true;
+  document.getElementById("launch-text").innerText = "Starting…";
+  document.getElementById("lm-region").innerText = region;
+  document.getElementById("lm-clan").innerText = clan;
+  document.getElementById("lm-cost").innerText = count + " credits";
+  document.getElementById("lm-foot-btn").innerText = "Run in Background";
+  _renderLaunchProgress({step: 1, done: 0, total: count, stage_text: `Connecting to ${region}...`}, count);
+
+  document.getElementById("premium-load").classList.add("active");
+  _launchStartedAt = Date.now();
+  _launchTimerInt = setInterval(()=>{
+    const sec = Math.floor((Date.now() - _launchStartedAt) / 1000);
+    document.getElementById("lm-elapsed").innerText = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
+  }, 500);
+
+  try{
+    const r = await fetch("/api/user/start_guild", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({guild_id: clan, count, region, device_id: getDeviceId()})
+    });
+    const d = await r.json();
+    if(!d.ok){ toast(d.error || "Failed", "error"); closeLaunchModal(); return; }
+    if(d.launch_id && activeTab){
+      activeTab.launchIds = activeTab.launchIds || [];
+      activeTab.launchIds.push(String(d.launch_id));
+      saveWorkspaceTabs(); renderWorkspaceTabs();
+    }
+    toast("Squad launching in " + activeTab.name, "success");
+    await loadMe();
+
+    const q = d.launch_id ? ("?launch_id=" + encodeURIComponent(d.launch_id)) : "";
+    _launchPollInt = setInterval(async ()=>{
+      try{
+        const pr = await fetch("/api/progress" + q);
+        const pd = await pr.json();
+        _renderLaunchProgress(pd.create_meta || {}, count);
+        if(!pd.creating && (Date.now() - _launchStartedAt) > 1200){
+          clearInterval(_launchPollInt);
+          document.getElementById("lm-s3").className = "lm-st done";
+          document.getElementById("lm-bar-fill").style.width = "100%";
+          document.getElementById("lm-foot-btn").innerText = "Squad Ready ✓";
+          loadBots();
+          setTimeout(closeLaunchModal, 900);
+        }
+      }catch(_){}
+    }, 700);
+  }catch(_){ toast("Network error", "error"); closeLaunchModal(); }
+}
+
+async function redeemCoupon(){
+  const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+  const msg = document.getElementById("redeem-msg"); msg.className = "msg";
+  if(!code){ toast("Enter coupon code", "error"); return; }
+  try{
+    const r = await fetch("/api/user/redeem", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({code, device_id: getDeviceId()})
+    });
+    const d = await r.json();
+    if(d.ok){
+      msg.className = "msg ok"; msg.innerText = `+${d.credits_added} credits added! Balance: ${d.new_balance}`;
+      document.getElementById("coupon-input").value = ""; await loadMe(); toast("Redeemed!", "success");
+    }else{ msg.className = "msg err"; msg.innerText = d.error || "Invalid code"; }
+  }catch(_){ toast("Network error", "error"); }
+}
+
+async function loadHistory(){
+  try{
+    const r = await fetch("/api/user/history");
+    const d = await r.json();
+    const box = document.getElementById("history-list");
+    if(!d.ok || !d.history || !d.history.length){
+      box.innerHTML = '<div class="empty-groups"><div class="t1">No history yet</div></div>'; return;
+    }
+    box.innerHTML = d.history.map(h => {
+      const ts = h.at ? new Date(h.at*1000).toLocaleString() : "—";
+      const cid = String(h.guild_id || h.clan_id || "");
+      return `<div class="tx-row">
+        <div class="tx-ic out"><i class="fa-solid fa-users"></i></div>
+        <div class="tx-info"><div class="tx-title">${esc(h.guild_name || "Guild " + cid)}</div><div class="tx-time">${esc(h.region||"BD")} • ${ts}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="tx-amt out">${h.count} bots</div>
+          <button class="btn-act" type="button" onclick="openHistoryInNewTab('${escAttr(cid)}','${escAttr(h.region||"BD")}',${Number(h.count||4)})"><i class="fa-solid fa-plus"></i>New Tab</button>
+        </div>
+      </div>`;
+    }).join("");
+  }catch(_){}
+}
+
+function openHistoryInNewTab(clanId, region, count){
+  createNewWorkspaceTab(true);
+  const t = getActiveWsTab();
+  t.clanId = clanId; t.region = region; t.count = count;
+  saveWorkspaceTabs(); syncInputsFromActiveTab(); renderWorkspaceTabs();
+  switchTab("home", document.querySelector('[data-tab="home"]'));
+  toast("Loaded Guild " + clanId + " into " + t.name, "info");
+}
+
+async function changePassword(){
+  const o = document.getElementById("pw-old").value, n = document.getElementById("pw-new").value, c = document.getElementById("pw-confirm").value;
+  const msg = document.getElementById("pw-msg"); msg.className = "msg";
+  if(!o || !n || n !== c || n.length < 4){ msg.className="msg err"; msg.innerText="Check password fields"; return; }
+  try{
+    const r = await fetch("/api/user/change_password", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({old_password:o, new_password:n})});
+    const d = await r.json();
+    if(d.ok){ msg.className="msg ok"; msg.innerText="Password updated!"; toast("Password updated", "success"); }
+    else{ msg.className="msg err"; msg.innerText=d.error || "Failed"; }
+  }catch(_){ toast("Network error", "error"); }
+}
+
+function toggleAvatarMenu(){ document.getElementById("avatar-menu").classList.toggle("active"); }
+function closeAvatarMenu(){ document.getElementById("avatar-menu").classList.remove("active"); }
+document.addEventListener("click", e => { if(!e.target.closest("#avatar-menu") && !e.target.closest("#tb-avatar")) closeAvatarMenu(); });
+
+function closeNotice(){
+  dismissedNotices.add(document.getElementById("notice-title").innerText);
+  try{ localStorage.setItem("app_notices", JSON.stringify([...dismissedNotices])); }catch(_){}
+  document.getElementById("notice-bg").classList.remove("active");
+}
+async function checkNotices(){
+  try{ const s = localStorage.getItem("app_notices"); if(s) dismissedNotices = new Set(JSON.parse(s)); }catch(_){}
+  try{
+    const r = await fetch("/api/notices"); const d = await r.json();
+    if(!d.ok || !d.notices || !d.notices.length) return;
+    const n = d.notices.find(x => !dismissedNotices.has(x.title));
+    if(!n) return;
+    document.getElementById("notice-title").innerText = n.title;
+    document.getElementById("notice-msg").innerText = n.message;
+    document.getElementById("notice-bg").classList.add("active");
+  }catch(_){}
+}
+function manualRefresh(){ loadBots(); loadMe(); toast("Refreshed", "info"); }
+async function logout(){ await fetch("/api/auth/logout", {method:"POST"}); location.href = "/login"; }
+
+["g-region","g-clan","g-count"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => { saveInputsToActiveTab(); renderWorkspaceTabs(); updateLaunchButton(); });
+  document.getElementById(id).addEventListener("change", () => { saveInputsToActiveTab(); renderWorkspaceTabs(); updateLaunchButton(); });
+});
+setInterval(()=>{ if(lastBotFetch) document.getElementById("last-updated").innerText = Math.floor((Date.now() - lastBotFetch)/1000) + "s ago"; }, 1000);
+setInterval(loadBots, 2000);
+setInterval(loadMe, 20000);
+
+getDeviceId();
+loadWorkspaceTabs();
+loadMe().then(()=>{ loadBots(); checkNotices(); });
+</script>
+</body>
+</html>
