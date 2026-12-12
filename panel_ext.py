@@ -281,9 +281,11 @@ async def ext_api_me(request):
     if not s:
         return aiohttp.web.json_response({"ok": False, "error": "Not authenticated"})
     if s.get("username") == "__admin__":
+        adm = _NS["load_users"]().get("admin", {})
         return aiohttp.web.json_response({
             "ok": True, "username": "__admin__", "is_admin": True,
-            "credits": 999999, "unlimited": True, "bypass_queue": True, "guilds": [],
+            "credits": 999999, "unlimited": True, "bypass_queue": True,
+            "guilds": adm.get("guilds", []),
         })
     users = _NS["load_users"]()
     user_rec = users.get(s["username"], {})
@@ -325,7 +327,7 @@ async def ext_api_redeem(request):
 
     max_uses = int(c.get("max_uses", 1))
     uses_count = int(c.get("uses_count", len(used_list)))
-    uname = s["username"]
+    uname = "admin" if s["username"] == "__admin__" else s["username"]
 
     if uname in used_list:
         return aiohttp.web.json_response({"ok": False, "error": "You already claimed this coupon"})
@@ -363,8 +365,14 @@ async def ext_api_start_guild(request):
         return aiohttp.web.json_response({"ok": False, "error": "Guild / Clan ID is required"})
 
     users = _NS["load_users"]()
-    uname = s["username"]
+    uname = "admin" if s["username"] == "__admin__" else s["username"]
     u = users.get(uname)
+    if not u and s.get("is_admin"):
+        u = {
+            "is_admin": True, "credits": 999999, "unlimited": True,
+            "bypass_queue": True, "banned": False, "guilds": [], "created": time.time()
+        }
+        users[uname] = u
     if not u:
         return aiohttp.web.json_response({"ok": False, "error": "User not found"})
     if u.get("banned"):
