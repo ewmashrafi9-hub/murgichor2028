@@ -51,7 +51,7 @@ from protobuf_decoder.protobuf_decoder import Parser
 
 def _REX_nick(uid_str):
     sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
-    return "REX" + str(uid_str)[-7:].translate(sup)
+    return "EW" + str(uid_str)[-7:].translate(sup)
 
 # === inline protobuf_patch ===
 import sys, types as _types
@@ -2355,9 +2355,9 @@ class Config:
         "SAC": "es", "LK": "en", "VN": "vi", "BR": "pt", "NA": "en"
     }
 
-    BRAND = "RG"
-    PASSWORD_PREFIX = "REX"
-    NICK_PREFIX = "REX"
+    BRAND = "EW"
+    PASSWORD_PREFIX = "EW"
+    NICK_PREFIX = "EW"
 
 
 # Regional IP pools for authentic MajorLogin registration
@@ -2537,8 +2537,8 @@ def _save_device_entry(uid_key: str, device_id: str, client_ip: str, dev_tuple: 
         pass
 
 
-def generate_random_name(prefix: str = "REX") -> str:
-    clean_pfx = (prefix or "REX").strip().rstrip("_")
+def generate_random_name(prefix: str = "EW") -> str:
+    clean_pfx = (prefix or "EW").strip().rstrip("_")
     sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
     suffix = "".join([str(__import__("random").randint(0,9)) for _ in range(7)]).translate(sup)
     return f"{clean_pfx}{suffix}"
@@ -2944,7 +2944,7 @@ class AccountGenerator:
     def create_one(
         cls,
         region: str = "BD",
-        prefix: str = "REX",
+        prefix: str = "EW",
         session: Optional[requests.Session] = None,
         custom_password: Optional[str] = None,
         output_filename: Optional[str] = None,
@@ -3182,7 +3182,7 @@ class AccountGenerator:
         cls,
         count: int = 4,
         region: str = "BD",
-        prefix: str = "REX",
+        prefix: str = "EW",
         active_mode: bool = True,
         callback=None,
     ) -> List[Dict[str, Any]]:
@@ -5157,7 +5157,7 @@ async def account_loop_guest(uid: str, password: str, region_override: Optional[
 
 
 # ==================== FOUR-ACCOUNT SQUAD CREATION ====================
-async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "REX", owner_username: Optional[str] = None, launch_id: Optional[str] = None):
+async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "EW", owner_username: Optional[str] = None, launch_id: Optional[str] = None):
     bot_state.creating = True
     bot_state.create_progress = []
     bot_state.create_meta = {
@@ -5203,7 +5203,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             lambda: AccountGenerator.generate_batch(
                 count=count,
                 region=region,
-                prefix="REX",
+                prefix="EW",
                 active_mode=True,
                 callback=_prog
             )
@@ -5481,7 +5481,7 @@ async def api_create_team(request):
         if bot_state.creating:
             return aiohttp.web.json_response({"ok": False, "error": "Creation already in progress"})
         count = max(1, min(4, count))
-        asyncio.create_task(create_four_accounts(region, clan_id, count, "REX"))
+        asyncio.create_task(create_four_accounts(region, clan_id, count, "EW"))
         return aiohttp.web.json_response({"ok": True, "msg": f"Creating {count} RG bots for {region}..."})
     except Exception as e:
         return aiohttp.web.json_response({"ok": False, "error": str(e)})
@@ -5717,7 +5717,7 @@ async def api_start_guild(request):
         "at": time.time()
     })
     save_users(users)
-    asyncio.create_task(create_four_accounts(region, guild_id, count, "REX", owner_username=s["username"], launch_id=launch_id))
+    asyncio.create_task(create_four_accounts(region, guild_id, count, "EW", owner_username=s["username"], launch_id=launch_id))
     return aiohttp.web.json_response({"ok": True, "credits_left": u["credits"], "launch_id": launch_id})
 
 
@@ -6302,6 +6302,7 @@ async def api_admin_history(request):
 # ==================== WEB APPLICATION INITIALIZATION ====================
 def create_web_app() -> aiohttp.web.Application:
     app = aiohttp.web.Application()
+    import panel_ext; panel_ext.patch(globals())
 
     # Route mappings
     app.router.add_get("/", serve_login)
@@ -6357,6 +6358,7 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_post("/api/admin/notice/dismiss", api_admin_notice_dismiss)
     app.router.add_get("/api/admin/stats", api_admin_stats)
     app.router.add_get("/api/admin/history", api_admin_history)
+    panel_ext.add_extra_routes(app)
 
     return app
 

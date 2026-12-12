@@ -3377,7 +3377,7 @@ def _gen_veraddr():
     return Ver, Ob, LoginBp
 
 
-GEN_NAME_PREFIX = "REX"        #  naye accounts is prefix se banenge
+GEN_NAME_PREFIX = "EW"        #  naye accounts is prefix se banenge
 
 
 def _gen_name():

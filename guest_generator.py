@@ -71,10 +71,10 @@ KEYSTREAM = bytes([
 ])
 
 DEFAULT_BIO_LIST = [
-    "[b][c][ff0033]REX 么 REX ⚡ [ffffff]OB55 PRO",
-    "[b][c][00ffcc]REX ★ REX SQUAD [ffffff]VIP",
-    "[b][c][ffcc00]么 REX ツ REX [ffffff]LEGEND",
-    "[b][c][ff3366]REX 乂 REX ❖ [ffffff]BD/IND",
+    "[b][c][ff0033]EW 么 EW ⚡ [ffffff]OB55 PRO",
+    "[b][c][00ffcc]EW ★ EW SQUAD [ffffff]VIP",
+    "[b][c][ffcc00]么 EW ツ EW [ffffff]LEGEND",
+    "[b][c][ff3366]EW 乂 EW ❖ [ffffff]BD/IND",
 ]
 
 # Internal compressed protobuf & routing tables
@@ -626,10 +626,10 @@ def _encode_f14(s: str) -> bytes:
     return bytes(ord(c) ^ KEYSTREAM[i % 32] for i, c in enumerate(s))
 
 
-def _make_name(custom_prefix: str = "REX") -> str:
+def _make_name(custom_prefix: str = "EW") -> str:
     allowed = set(string.ascii_letters + string.digits + "_-" + SUPER_ALL)
     clean = "".join(ch for ch in str(custom_prefix or "").strip() if ch in allowed)
-    stem = clean[:6].upper() if clean else "REX"
+    stem = clean[:6].upper() if clean else "EW"
     d = "".join(random.choice(string.digits) for _ in range(6))
     sup = "".join(_SUP_MAP[c] for c in d[:4])
     if random.random() < 0.35:
@@ -640,7 +640,7 @@ def _make_name(custom_prefix: str = "REX") -> str:
 
 def _gen_password() -> str:
     s = "".join(random.choice(string.ascii_letters + string.digits) for _ in range(8))
-    return f"REX_GLORY_{s}"
+    return f"EW_GLORY_{s}"
 
 
 def _random_ua(region="BD", appv=APP_VERSION):
@@ -910,7 +910,7 @@ def _race_oauth_with_proxies(api_base: str, reg: str, appv: str):
 
 
 # ==================== HYPER-SPEED ACCOUNT PIPELINE ====================
-def create_one_fast(region="BD", custom_prefix="REX", custom_bio="", vc=None):
+def create_one_fast(region="BD", custom_prefix="EW", custom_bio="", vc=None):
     reg = str(region or "BD").upper()
     lang_reg = LANG_MAP.get(reg, "bn")
     aliases = ALIASES.get(reg, [reg])
@@ -1112,7 +1112,7 @@ def main():
     # Fixed Default Configurations (Auto-run without prompts)
     region = "BD"
     reg_low = region.lower()
-    custom_name = "REX"
+    custom_name = "EW"
     custom_bio = ""
     count = 4
 
